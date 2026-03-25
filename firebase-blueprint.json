@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "A vehicle in the fleet.",
+      "type": "object",
+      "properties": {
+        "plate": { "type": "string", "description": "License plate number" },
+        "model": { "type": "string", "description": "Vehicle model" },
+        "brand": { "type": "string", "description": "Vehicle brand" },
+        "year": { "type": "integer", "description": "Manufacturing year" },
+        "status": { "type": "string", "enum": ["available", "in-use", "maintenance", "reserved"] },
+        "type": { "type": "string", "enum": ["sedan", "suv", "truck", "van"] },
+        "fuelType": { "type": "string", "enum": ["gasoline", "diesel", "electric", "hybrid"] },
+        "mileage": { "type": "number" },
+        "passengerCapacity": { "type": "integer", "description": "Number of passengers" },
+        "lastMaintenance": { "type": "string", "format": "date" },
+        "nextMaintenance": { "type": "string", "format": "date" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" },
+            "address": { "type": "string" }
+          }
+        },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["plate", "model", "brand", "status"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A vehicle reservation by a user.",
+      "type": "object",
+      "properties": {
+        "vehicleId": { "type": "string" },
+        "vehicleName": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientPhone": { "type": "string" },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "deliveryTime": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "maintenance"] },
+        "destination": { "type": "string" },
+        "price": { "type": "number" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleId", "clientName", "startDate", "endDate", "status"]
+    },
+    "MaintenanceRecord": {
+      "title": "MaintenanceRecord",
+      "description": "A record of vehicle maintenance.",
+      "type": "object",
+      "properties": {
+        "vehicleId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "cost": { "type": "number" },
+        "provider": { "type": "string" }
+      },
+      "required": ["vehicleId", "date", "type", "cost"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "A notification for users.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "success", "warning", "delivery"] },
+        "readBy": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "targetDate": { "type": "string", "format": "date" }
+      },
+      "required": ["title", "message", "type", "readBy", "createdAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User-specific application settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "language": { "type": "string", "enum": ["es", "en"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "companyName": { "type": "string" },
+        "fiscalData": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "operatorPhotoUrl": { "type": "string" }
+      },
+      "required": ["userId", "language", "theme"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/vehicles/{vehicleId}": {
+      "schema": "Vehicle",
+      "description": "Collection of fleet vehicles."
+    },
+    "/reservations/{reservationId}": {
+      "schema": "Reservation",
+      "description": "Collection of vehicle reservations."
+    },
+    "/maintenance/{recordId}": {
+      "schema": "MaintenanceRecord",
+      "description": "Collection of maintenance records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Collection of notifications."
+    },
+    "/settings/{userId}": {
+      "schema": "UserSettings",
+      "description": "User-specific settings."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and roles."
+    }
+  }
+}

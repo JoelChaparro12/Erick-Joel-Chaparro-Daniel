@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: vehicles
+    // Fields: plate, model, brand, year, status, type, fuelType, mileage, lastMaintenance, nextMaintenance, location, imageUrl
+    //
+    // Collection: reservations
+    // Fields: vehicleId, userId, userName, startDate, endDate, status, purpose, destination
+    //
+    // Collection: maintenance
+    // Fields: vehicleId, date, type, description, cost, provider
+    //
+    // Collection: settings
+    // Fields: userId, language, theme, companyName, fiscalData, logoUrl, operatorPhotoUrl
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         request.auth.token.email == "tdg1030@gmail.com");
+    }
+
+    function isValidSettings(data) {
+      return data.userId is string &&
+             data.language in ['es', 'en'] &&
+             data.theme in ['light', 'dark'] &&
+             (!('companyName' in data) || data.companyName is string) &&
+             (!('fiscalData' in data) || data.fiscalData is string) &&
+             (!('logoUrl' in data) || data.logoUrl is string) &&
+             (!('operatorPhotoUrl' in data) || data.operatorPhotoUrl is string);
+    }
+
+    // Vehicles: Everyone authenticated can read, only admins can write
+    match /vehicles/{vehicleId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Reservations: Users can read all, write their own, admins can do everything
+    // The user requested that all registered users can make reservations.
+    match /reservations/{reservationId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && (request.auth.uid == resource.data.userId || isAdmin());
+    }
+
+    // Maintenance: All registered users can read and register maintenance
+    match /maintenance/{recordId} {
+      allow read, create, update: if isAuthenticated();
+      allow delete: if isAdmin();
+    }
+    
+    // Users profile
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+
+    // Settings: Users can read and write their own settings
+    match /settings/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId) && isValidSettings(request.resource.data);
+    }
+
+    // Notifications: Everyone authenticated can read, create, and update (to mark as read)
+    match /notifications/{notificationId} {
+      allow read, create, update: if isAuthenticated();
+      allow delete: if isAdmin();
+    }
+  }
+}

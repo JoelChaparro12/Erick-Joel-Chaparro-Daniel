@@ -1,0 +1,5 @@
+{
+  "name": "RutaGO",
+  "description": "Plataforma de gestión de flotas y movilidad con inteligencia artificial.",
+  "requestFramePermissions": ["geolocation", "camera"]
+}
