@@ -11,7 +11,8 @@ import {
   X,
   Bell,
   User,
-  Database
+  Database,
+  Search
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { clsx, type ClassValue } from 'clsx';
@@ -28,10 +29,11 @@ interface SidebarProps {
   setActiveTab: (tab: string) => void;
   user: any;
   onLogout: () => void;
+  isOpen: boolean;
+  setIsOpen: (open: boolean) => void;
 }
 
-export const Sidebar = ({ activeTab, setActiveTab, user, onLogout }: SidebarProps) => {
-  const [isOpen, setIsOpen] = React.useState(true);
+export const Sidebar = ({ activeTab, setActiveTab, user, onLogout, isOpen, setIsOpen }: SidebarProps) => {
   const { settings, t } = useSettings();
 
   const menuItems = [
@@ -40,18 +42,31 @@ export const Sidebar = ({ activeTab, setActiveTab, user, onLogout }: SidebarProp
     { id: 'crm', label: t('crm'), icon: Database },
     { id: 'reservations', label: t('calendar'), icon: Calendar },
     { id: 'maintenance', label: t('maintenance'), icon: History },
-    { id: 'ai-chat', label: t('ai_chat'), icon: MessageSquare },
+    { id: 'ai-chat', label: 'AI Agent', icon: MessageSquare },
     { id: 'settings', label: t('settings'), icon: SettingsIcon },
   ];
 
   return (
     <>
+      {/* Mobile Overlay */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
       <div className={cn(
-        "glass-sidebar h-screen transition-all duration-300 flex flex-col z-50",
-        isOpen ? "w-72" : "w-20"
+        "glass-sidebar h-screen transition-all duration-300 flex flex-col z-50 fixed lg:relative",
+        isOpen ? "w-72 translate-x-0" : "w-20 -translate-x-full lg:translate-x-0"
       )}>
         <div className="p-6 flex items-center justify-between">
-          <div className={cn("flex items-center gap-3 overflow-hidden", !isOpen && "hidden")}>
+          <div className={cn("flex items-center gap-3 overflow-hidden", !isOpen && "lg:hidden")}>
             <div className="w-12 h-12 bg-glacier-blue rounded-2xl flex items-center justify-center text-white font-bold text-2xl overflow-hidden shadow-lg shadow-glacier-blue/20">
               {settings.logoUrl ? (
                 <img 
@@ -81,7 +96,10 @@ export const Sidebar = ({ activeTab, setActiveTab, user, onLogout }: SidebarProp
           {menuItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => {
+                setActiveTab(item.id);
+                if (window.innerWidth < 1024) setIsOpen(false);
+              }}
               className={cn(
                 "nav-item w-full",
                 activeTab === item.id && "nav-item-active",
@@ -125,7 +143,15 @@ export const Sidebar = ({ activeTab, setActiveTab, user, onLogout }: SidebarProp
   );
 };
 
-export const TopBar = ({ activeTab }: { activeTab: string }) => {
+export const TopBar = ({ 
+  activeTab, 
+  isSidebarOpen, 
+  setIsSidebarOpen 
+}: { 
+  activeTab: string;
+  isSidebarOpen: boolean;
+  setIsSidebarOpen: (open: boolean) => void;
+}) => {
   const { t } = useSettings();
   
   const getTitle = () => {
@@ -135,24 +161,33 @@ export const TopBar = ({ activeTab }: { activeTab: string }) => {
       case 'crm': return t('crm');
       case 'reservations': return t('calendar');
       case 'maintenance': return t('maintenance');
-      case 'ai-chat': return t('ai_chat');
+      case 'ai-chat': return 'AI Agent';
       case 'settings': return t('settings');
       default: return activeTab;
     }
   };
 
   return (
-    <header className="glass-topbar h-16 flex items-center justify-between px-8 sticky top-0 z-40">
-      <h2 className="font-display font-bold text-xl">
-        {getTitle()}
-      </h2>
-      
+    <header className="glass-topbar h-16 flex items-center justify-between px-4 md:px-8 sticky top-0 z-40">
       <div className="flex items-center gap-4">
-        <div className="relative">
+        <button 
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors lg:hidden"
+        >
+          <Menu size={24} />
+        </button>
+        <h2 className="font-display font-bold text-lg md:text-xl">
+          {getTitle()}
+        </h2>
+      </div>
+      
+      <div className="flex items-center gap-2 md:gap-4">
+        <div className="relative hidden sm:block">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
           <input 
             type="text" 
             placeholder={t('search')} 
-            className="bg-gray-100 dark:bg-gray-800 border-none rounded-xl px-4 py-2 text-sm w-64 focus:ring-2 focus:ring-glacier-blue transition-all"
+            className="bg-gray-100 dark:bg-gray-800 border-none rounded-xl pl-10 pr-4 py-2 text-sm w-64 focus:ring-2 focus:ring-glacier-blue transition-all"
           />
         </div>
         <NotificationCenter />

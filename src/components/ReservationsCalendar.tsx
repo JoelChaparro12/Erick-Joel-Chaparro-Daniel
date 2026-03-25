@@ -335,12 +335,12 @@ export const ReservationsCalendar = () => {
   };
 
   const renderHeader = () => (
-    <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
-      <div className="flex items-center gap-4">
-        <h3 className="font-display font-bold text-2xl capitalize">
+    <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mb-4 md:mb-8">
+      <div className="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto">
+        <h3 className="font-display font-bold text-xl md:text-2xl capitalize text-center sm:text-left">
           {format(currentDate, view === 'year' ? 'yyyy' : 'MMMM yyyy', { locale: es })}
         </h3>
-        <div className="flex items-center bg-white dark:bg-white/10 rounded-xl border border-gray-200 p-1">
+        <div className="flex items-center bg-white dark:bg-white/10 rounded-xl border border-gray-200 p-1 w-full sm:w-auto justify-center">
           <button onClick={() => {
             if (view === 'year') setCurrentDate(subYears(currentDate, 1));
             else if (view === 'month') setCurrentDate(subMonths(currentDate, 1));
@@ -357,28 +357,28 @@ export const ReservationsCalendar = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-2 md:gap-4 w-full lg:w-auto">
         <div className="flex items-center gap-2">
           <button 
             onClick={() => { setExportFormat('xlsx'); setIsExportModalOpen(true); }}
-            className="btn-secondary flex items-center gap-2 text-xs py-2"
+            className="btn-secondary flex items-center gap-2 text-[10px] md:text-xs py-2 px-3"
           >
             <Download size={14} /> Excel
           </button>
           <button 
             onClick={() => { setExportFormat('csv'); setIsExportModalOpen(true); }}
-            className="btn-secondary flex items-center gap-2 text-xs py-2"
+            className="btn-secondary flex items-center gap-2 text-[10px] md:text-xs py-2 px-3"
           >
             <Download size={14} /> CSV
           </button>
         </div>
 
         <div className="flex items-center gap-2 bg-white dark:bg-white/10 p-2 rounded-xl border border-gray-200">
-          <Filter size={16} className="text-gray-400 ml-2" />
+          <Filter size={16} className="text-gray-400 ml-1" />
           <select 
             value={selectedVehicleId}
             onChange={(e) => setSelectedVehicleId(e.target.value)}
-            className="text-xs font-bold bg-transparent border-none focus:ring-0 pr-8 text-black"
+            className="text-[10px] md:text-xs font-bold bg-transparent border-none focus:ring-0 pr-6 text-black"
           >
             <option value="all">{t('all_units')}</option>
             {vehicles.map(v => (
@@ -387,12 +387,12 @@ export const ReservationsCalendar = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-2 bg-white dark:bg-white/10 p-1 rounded-xl border border-gray-200">
+        <div className="flex items-center gap-1 bg-white dark:bg-white/10 p-1 rounded-xl border border-gray-200">
           {(['month', 'week', 'year', 'day'] as ViewType[]).map((v) => (
             <button
               key={v}
               onClick={() => setView(v)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all capitalize ${view === v ? 'bg-glacier-blue text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/10'}`}
+              className={`px-2 md:px-4 py-1.5 md:py-2 rounded-lg text-[10px] md:text-xs font-bold transition-all capitalize ${view === v ? 'bg-glacier-blue text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 dark:hover:bg-white/10'}`}
             >
               {v === 'month' ? t('month') : v === 'week' ? t('week') : v === 'year' ? t('year') : t('day')}
             </button>
@@ -412,7 +412,7 @@ export const ReservationsCalendar = () => {
     return (
       <div className="grid grid-cols-7 gap-px bg-gray-200 border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
         {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map(day => (
-          <div key={day} className="bg-gray-50 p-4 text-center text-xs font-bold text-gray-400 uppercase tracking-widest">
+          <div key={day} className="bg-gray-50 p-2 md:p-4 text-center text-[8px] md:text-xs font-bold text-gray-400 uppercase tracking-widest">
             {day}
           </div>
         ))}
@@ -421,33 +421,36 @@ export const ReservationsCalendar = () => {
           return (
             <div 
               key={i} 
-              className={`min-h-[120px] bg-white p-2 transition-all hover:bg-gray-50 cursor-pointer ${!isSameMonth(day, monthStart) ? 'text-gray-300' : ''}`}
+              className={`min-h-[80px] md:min-h-[120px] bg-white p-1 md:p-2 transition-all hover:bg-gray-50 cursor-pointer ${!isSameMonth(day, monthStart) ? 'text-gray-300' : ''}`}
               onClick={() => {
                 if (dayEvents.length > 0) {
                   setDaySelection({ day, events: dayEvents });
                 }
               }}
             >
-              <div className="flex justify-between items-start mb-2">
-                <span className={`text-sm font-bold ${isSameDay(day, new Date()) ? 'bg-glacier-blue text-white w-7 h-7 flex items-center justify-center rounded-full' : ''}`}>
+              <div className="flex justify-between items-start mb-1 md:mb-2">
+                <span className={`text-xs md:text-sm font-bold ${isSameDay(day, new Date()) ? 'bg-glacier-blue text-white w-5 h-5 md:w-7 md:h-7 flex items-center justify-center rounded-full' : ''}`}>
                   {format(day, 'd')}
                 </span>
               </div>
-              <div className="space-y-1">
-                {dayEvents.map(event => {
+              <div className="space-y-0.5 md:space-y-1">
+                {dayEvents.slice(0, 3).map(event => {
                   const isMaint = 'priority' in event;
                   return (
                     <div 
                       key={event.id} 
-                      className={`text-[10px] p-1 rounded text-white font-bold truncate ${getStatusColor(event.status, isMaint)}`}
+                      className={`text-[8px] md:text-[10px] p-0.5 md:p-1 rounded text-white font-bold truncate ${getStatusColor(event.status, isMaint)}`}
                       title={`${event.vehicleName} - ${'clientName' in event ? event.clientName : (event as MaintenanceRecord).type}`}
                     >
                       {event.vehicleName}
                     </div>
                   );
                 })}
+                {dayEvents.length > 3 && (
+                  <p className="text-[8px] text-gray-400 font-bold">+{dayEvents.length - 3}</p>
+                )}
                 {dayEvents.length === 0 && (
-                  <div className="w-full h-1 bg-gray-100 rounded-full mt-2"></div>
+                  <div className="w-full h-0.5 md:h-1 bg-gray-100 rounded-full mt-1 md:mt-2"></div>
                 )}
               </div>
             </div>
@@ -494,7 +497,7 @@ export const ReservationsCalendar = () => {
   }
 
   return (
-    <div className="p-8 space-y-8">
+    <div className="p-4 md:p-8 space-y-4 md:space-y-8">
       {renderHeader()}
       
       <AnimatePresence mode="wait">

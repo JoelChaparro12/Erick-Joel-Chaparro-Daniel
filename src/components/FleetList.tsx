@@ -21,6 +21,7 @@ import { collection, onSnapshot, query, orderBy, addDoc, deleteDoc, doc, updateD
 import type { Vehicle, Reservation, MaintenanceRecord } from '../types';
 import { isWithinInterval, parseISO, startOfDay, endOfDay } from 'date-fns';
 import { useSettings } from '../SettingsContext';
+import { syncToGoogleSheets } from '../services/googleSheetsService';
 
 import { toast } from 'sonner';
 
@@ -155,6 +156,10 @@ export const FleetList = () => {
         toast.success('Unidad añadida con éxito.');
         setIsModalOpen(false);
       }
+      
+      // Sync to Google Sheets
+      syncToGoogleSheets('vehicle', formData);
+      
       setFormData({
         brand: '',
         model: '',
@@ -172,7 +177,7 @@ export const FleetList = () => {
       });
     } catch (error) {
       console.error('Error in handleSubmit:', error);
-      alert('Error al guardar los cambios: ' + (error instanceof Error ? error.message : 'Error desconocido'));
+      toast.error('Error al guardar los cambios: ' + (error instanceof Error ? error.message : 'Error desconocido'));
       handleFirestoreError(error, isEditModalOpen ? OperationType.UPDATE : OperationType.CREATE, 'vehicles');
     } finally {
       setSaving(false);

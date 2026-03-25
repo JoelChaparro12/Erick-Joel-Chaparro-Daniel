@@ -21,6 +21,8 @@ import {
 import { db, auth, handleFirestoreError, OperationType, createNotification } from '../firebase';
 import { collection, addDoc, getDocs, query, orderBy, onSnapshot } from 'firebase/firestore';
 import type { Vehicle, Reservation, MaintenanceRecord } from '../types';
+import { toast } from 'sonner';
+import { syncToGoogleSheets } from '../services/googleSheetsService';
 
 export const CRM = () => {
   const [vehicles, setVehicles] = React.useState<Vehicle[]>([]);
@@ -85,7 +87,7 @@ export const CRM = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.vehicleId || !formData.clientName || !formData.startDate || !formData.endDate) {
-      alert('Por favor completa los campos obligatorios.');
+      toast.error('Por favor completa los campos obligatorios.');
       return;
     }
 
@@ -105,12 +107,12 @@ export const CRM = () => {
     );
 
     if (reservationOverlap) {
-      alert('⚠️ Error: Esta unidad ya tiene una reservación confirmada o pendiente en las fechas seleccionadas. Por favor elige otra unidad o cambia las fechas.');
+      toast.error('⚠️ Error: Esta unidad ya tiene una reservación confirmada o pendiente en las fechas seleccionadas.');
       return;
     }
 
     if (maintenanceOverlap) {
-      alert('⚠️ Error: Esta unidad estará en mantenimiento durante las fechas seleccionadas. Por favor elige otra unidad.');
+      toast.error('⚠️ Error: Esta unidad estará en mantenimiento durante las fechas seleccionadas.');
       return;
     }
 
@@ -126,7 +128,11 @@ export const CRM = () => {
         createdAt: new Date().toISOString()
       };
 
+      console.log('Intentando guardar reservación:', reservationData);
       await addDoc(collection(db, 'reservations'), reservationData);
+      
+      // Sync to Google Sheets
+      syncToGoogleSheets('reservation', reservationData);
       
       // Create notification
       if (formData.status === 'confirmed') {
@@ -160,13 +166,14 @@ export const CRM = () => {
         status: 'pending',
         notes: ''
       });
-      alert('Reservación registrada con éxito.');
+      toast.success('Reservación registrada con éxito.');
       
       // Notification simulation
       if (formData.deliveryTime) {
         console.log(`Notificación programada para las ${formData.deliveryTime}`);
       }
     } catch (error) {
+      console.error('Error al guardar reservación:', error);
       handleFirestoreError(error, OperationType.CREATE, 'reservations');
     } finally {
       setSaving(false);
@@ -214,6 +221,7 @@ export const CRM = () => {
             className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-glacier-blue transition-all"
           >
             <option value="">Selecciona una unidad</option>
+            {vehicles.length === 0 && <option value="" disabled>No hay unidades disponibles</option>}
             {vehicles.map(v => (
               <option key={v.id} value={v.id}>{v.brand} {v.model} ({v.plate})</option>
             ))}

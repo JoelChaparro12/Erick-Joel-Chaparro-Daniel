@@ -143,6 +143,7 @@ const translations: Record<string, Record<string, string>> = {
     'month': 'Mes',
     'week': 'Semana',
     'day': 'Día',
+    'ai_chat': 'AI Agent',
   },
   en: {
     'dashboard': 'Dashboard',
@@ -275,6 +276,7 @@ const translations: Record<string, Record<string, string>> = {
     'month': 'Month',
     'week': 'Week',
     'day': 'Day',
+    'ai_chat': 'AI Agent',
   }
 };
 

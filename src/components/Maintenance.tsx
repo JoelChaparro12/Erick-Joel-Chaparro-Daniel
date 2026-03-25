@@ -28,6 +28,7 @@ import { collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteD
 import { format, isAfter, isBefore, addDays, parseISO, isWithinInterval } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { Vehicle, MaintenanceRecord } from '../types';
+import { syncToGoogleSheets } from '../services/googleSheetsService';
 
 import { useSettings } from '../SettingsContext';
 
@@ -122,6 +123,10 @@ export const Maintenance = () => {
       } else {
         await addDoc(collection(db, 'maintenance'), newRecord);
       }
+      
+      // Sync to Google Sheets
+      syncToGoogleSheets('maintenance', newRecord);
+      
       setIsModalOpen(false);
       setSelectedRecord(null);
       setFormData({

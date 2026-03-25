@@ -22,6 +22,7 @@ function App() {
   const [user, setUser] = React.useState<User | null>(null);
   const [activeTab, setActiveTab] = React.useState('dashboard');
   const [loading, setLoading] = React.useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(window.innerWidth > 1024);
   const { settings, t } = useSettings();
 
   React.useEffect(() => {
@@ -123,9 +124,15 @@ function App() {
           setActiveTab={setActiveTab} 
           user={user} 
           onLogout={logout} 
+          isOpen={isSidebarOpen}
+          setIsOpen={setIsSidebarOpen}
         />
         <div className="flex-1 flex flex-col overflow-hidden">
-          <TopBar activeTab={activeTab} />
+          <TopBar 
+            activeTab={activeTab} 
+            isSidebarOpen={isSidebarOpen}
+            setIsSidebarOpen={setIsSidebarOpen}
+          />
           <main className="flex-1 overflow-y-auto">
             {renderContent()}
           </main>

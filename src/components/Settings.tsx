@@ -49,7 +49,7 @@ export const Settings = () => {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 1024 * 1024) { // 1MB limit
-        alert(t('image_too_large'));
+        toast.error(t('image_too_large'));
         return;
       }
       const reader = new FileReader();
